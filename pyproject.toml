@@ -1,0 +1,73 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hrns"
+version = "0.2.0"
+description = "A lean agent harness that keeps the coding agent building PRDs within the subscription allowance."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "curtis", email = "curtis@serverascode.com" }]
+dependencies = []
+
+[project.urls]
+Homepage = "https://github.com/ccollicutt/hrns"
+Source = "https://github.com/ccollicutt/hrns"
+Issues = "https://github.com/ccollicutt/hrns/issues"
+
+[project.scripts]
+hrns = "hrns.cli:main"
+hrnsd = "hrns.server:main"
+
+[dependency-groups]
+dev = [
+    "pyright==1.1.407",
+    "pytest>=8",
+    "ruff==0.14.8",
+]
+bench = ["playwright>=1.40"]
+
+[tool.uv]
+default-groups = ["dev"]
+
+[tool.setuptools]
+packages = ["hrns", "hrns.backends", "hrns.server"]
+
+[tool.setuptools.package-data]
+hrns = ["briefs/*.md", "briefs/variants/*/*.md", "backends/pi_hook.ts"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["slow: takes more than 30 seconds; still run by default"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+include = ["hrns/**/*.py", "tests/**/*.py", "tools/**/*.py", "benchmarks/**/*.py", "release/**/*.py"]
+
+[tool.ruff.lint]
+select = [
+    "E", "W",   # pycodestyle
+    "F",        # pyflakes: unused names, undefined names
+    "I",        # import order
+    "B",        # bugbear: likely bugs
+    "UP",       # pyupgrade: modern syntax for 3.11
+    "SIM",      # simplifications
+    "S",        # bandit: security
+    "PGH004",   # no bare `# noqa`: each names its rule
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/**" = ["S101", "S105", "S106", "S107", "S603", "S607"]
+# Every subprocess call in hrns/ passes a list, never shell=True (S603), and finds git, claude and systemctl
+# on PATH on purpose (S607).
+"hrns/**" = ["S603", "S607"]
+
+[tool.pyright]
+include = ["hrns", "tests"]
+pythonVersion = "3.11"
+# hrns/ is strict; each file in tests/ starts with `# pyright: basic`.
+typeCheckingMode = "strict"
